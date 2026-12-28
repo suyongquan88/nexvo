@@ -1,0 +1,53 @@
+{
+  "header": {
+    "history": "History",
+    "favorites": "Favorites",
+    "language": "Language"
+  },
+  "search": {
+    "placeholder": "What would you like help choosing today?"
+  },
+  "favorites": {
+    "pageTitle": "Favorites",
+    "pageDescription": "Products you saved for later comparison.",
+    "emptyTitle": "No favorites yet",
+    "emptyDescription": "Save products from your recommendations to compare them here.",
+    "viewRecommendations": "View recommendations",
+    "remove": "Remove",
+    "save": "Save",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "addAria": "Add to favorites",
+    "removeAria": "Remove from favorites",
+    "loading": "Loading favorites…"
+  },
+  "history": {
+    "pageTitle": "Search history",
+    "pageDescription": "Revisit past questions and open earlier recommendations.",
+    "emptyTitle": "No searches yet",
+    "emptyDescription": "Ask Nexvo a question on the homepage — your history will appear here.",
+    "askQuestion": "Ask a question",
+    "open": "Open",
+    "delete": "Delete",
+    "clearAll": "Clear all",
+    "demoBadge": "Demo",
+    "loading": "Loading history…"
+  },
+  "empty": {
+    "noRecommendation": {
+      "title": "No recommendation yet",
+      "description": "Ask Nexvo a question on the homepage to see your personalized recommendation here.",
+      "action": "Back to home"
+    }
+  },
+  "nav": {
+    "trustEngine": "Trust Engine",
+    "feedback": "Feedback",
+    "whyThisScore": "Why this score?",
+    "newQuestion": "← New question",
+    "scoreBreakdown": "Score breakdown",
+    "home": "← Home",
+    "recommendation": "← Recommendation",
+    "back": "← Back"
+  }
+}

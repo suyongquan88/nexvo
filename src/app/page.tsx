@@ -10,9 +10,11 @@ import {
   buildRecommendationSession,
   saveRecommendationSession,
 } from "@/lib/recommendation-session";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 export default function Home() {
   const router = useRouter();
+  const { locale, refreshSession } = useSessionContext();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -24,13 +26,15 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: value }),
+        credentials: "include",
+        body: JSON.stringify({ question: value, locale }),
       });
 
       const data = (await response.json()) as {
         answer?: string;
         error?: string;
         demo?: boolean;
+        historyId?: string;
       };
 
       if (!response.ok) {
@@ -43,9 +47,11 @@ export default function Home() {
         return;
       }
 
-      saveRecommendationSession(
-        buildRecommendationSession(value, data.answer, Boolean(data.demo))
-      );
+      saveRecommendationSession({
+        ...buildRecommendationSession(value, data.answer, Boolean(data.demo)),
+        historyId: data.historyId,
+      });
+      await refreshSession();
       router.push("/recommendation");
     } catch {
       setError("Unable to reach Nexvo. Check your connection and try again.");

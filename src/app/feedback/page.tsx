@@ -7,8 +7,9 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { PageShell } from "@/components/layout/PageShell";
 import { SuspensePageLoading } from "@/components/layout/SuspensePageLoading";
 import type { FeedbackType } from "@/lib/feedback-types";
-import { NAV } from "@/lib/navigation";
+import { buildFeedbackNav } from "@/lib/i18n/build-nav";
 import { FOOTERS } from "@/lib/site-copy";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 function parseInitialType(value: string | null): FeedbackType {
   if (value === "suggestion" || value === "issue" || value === "challenge") {
@@ -18,13 +19,14 @@ function parseInitialType(value: string | null): FeedbackType {
 }
 
 function FeedbackPageContent() {
+  const { dictionary } = useSessionContext();
   const searchParams = useSearchParams();
   const initialType = parseInitialType(searchParams.get("type"));
 
   return (
     <PageShell
       width="narrow"
-      nav={NAV.feedback}
+      nav={buildFeedbackNav(dictionary)}
       footer={FOOTERS.feedback}
       footerBordered={false}
     >

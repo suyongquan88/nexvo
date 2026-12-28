@@ -4,6 +4,7 @@ import { FormEvent } from "react";
 import { Button } from "@/design-system/Button";
 import { Card } from "@/design-system/Card";
 import { textStyles } from "@/design-system/typography";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 type SearchBoxProps = {
   question: string;
@@ -20,6 +21,8 @@ export function SearchBox({
   isLoading = false,
   disabled = false,
 }: SearchBoxProps) {
+  const { dictionary } = useSessionContext();
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = question.trim();
@@ -42,7 +45,7 @@ export function SearchBox({
           id="nexvo-question"
           value={question}
           onChange={(e) => onQuestionChange(e.target.value)}
-          placeholder="What would you like help choosing today?"
+          placeholder={dictionary.search.placeholder}
           rows={3}
           disabled={isLoading || disabled}
           className="nexvo-textarea"

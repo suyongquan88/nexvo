@@ -1,3 +1,5 @@
+"use client";
+
 import { TrustEngineFlow } from "@/components/trust/TrustEngineFlow";
 import { TrustLayerCard } from "@/components/trust/TrustLayerCard";
 import { PageIntro } from "@/components/layout/PageIntro";
@@ -5,12 +7,15 @@ import { PageShell } from "@/components/layout/PageShell";
 import { TrustEngineBadge } from "@/components/layout/TrustEngineBadge";
 import { Button } from "@/design-system/Button";
 import { TRUST_ENGINE_LAYERS } from "@/lib/trust-engine-layers";
-import { NAV } from "@/lib/navigation";
+import { buildTrustNav } from "@/lib/i18n/build-nav";
 import { FOOTERS, SITE_MISSION } from "@/lib/site-copy";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 export default function TrustPage() {
+  const { dictionary } = useSessionContext();
+
   return (
-    <PageShell nav={NAV.trust} footer={FOOTERS.trust}>
+    <PageShell nav={buildTrustNav(dictionary)} footer={FOOTERS.trust}>
       <PageIntro
         eyebrow="Trust Engine™"
         title={

@@ -10,11 +10,14 @@ import {
   type ReactNode,
 } from "react";
 import type { Locale } from "@prisma/client";
+import { htmlLangAttribute } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/get-dictionary";
 import type { SessionPayload } from "@/lib/session/types";
 
 type SessionContextValue = {
   ready: boolean;
   locale: Locale;
+  dictionary: Dictionary;
   stats: SessionPayload["stats"];
   session: SessionPayload;
   setLocale: (locale: Locale) => Promise<void>;
@@ -59,6 +62,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback(
     async (next: Locale) => {
+      if (next === locale) return;
+
       const previous = locale;
       setLocaleState(next);
 
@@ -109,6 +114,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [applyPayload]);
 
+  const dictionary = useMemo(() => getDictionary(locale), [locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = htmlLangAttribute(locale);
+  }, [locale]);
+
   const session = useMemo<SessionPayload>(
     () => ({ locale, stats }),
     [locale, stats]
@@ -118,12 +129,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       locale,
+      dictionary,
       stats,
       session,
       setLocale,
       refreshSession,
     }),
-    [ready, locale, stats, session, setLocale, refreshSession]
+    [ready, locale, dictionary, stats, session, setLocale, refreshSession]
   );
 
   return (

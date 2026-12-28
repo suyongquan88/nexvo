@@ -1,5 +1,9 @@
+"use client";
+
 import type { ProductRecommendation } from "@/lib/recommendation-session";
+import { FavoriteButton } from "@/components/retention/FavoriteButton";
 import { CommerceMarketplaceLinks } from "@/components/recommendation/CommerceMarketplaceLinks";
+import type { CreateFavoriteInput } from "@/lib/favorites/types";
 import { PriceBadge } from "@/components/recommendation/PriceBadge";
 import { TrustScoreBadge } from "@/components/recommendation/TrustScoreBadge";
 import { cn } from "@/design-system/cn";
@@ -8,9 +12,20 @@ import { textStyles } from "@/design-system/typography";
 type Props = {
   product: ProductRecommendation;
   question: string;
+  historyId?: string;
+  isFavorite: (searchKeyword: string) => boolean;
+  onToggleFavorite: (input: CreateFavoriteInput) => Promise<void>;
+  favoritesLoading?: boolean;
 };
 
-export function HeroRecommendationSection({ product, question }: Props) {
+export function HeroRecommendationSection({
+  product,
+  question,
+  historyId,
+  isFavorite,
+  onToggleFavorite,
+  favoritesLoading = false,
+}: Props) {
   const topPros = product.detail.pros.slice(0, 3);
   const topSpecs = product.detail.specs.slice(0, 4);
 
@@ -31,9 +46,22 @@ export function HeroRecommendationSection({ product, question }: Props) {
           <p className="text-sm font-medium text-nexvo-purple-700">
             {product.title}
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {product.productName}
-          </h2>
+          <div className="mt-2 flex flex-wrap items-start gap-3">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {product.productName}
+            </h2>
+            <FavoriteButton
+              productName={product.productName}
+              searchKeyword={product.searchKeyword}
+              price={product.price}
+              trustScore={product.trustScore}
+              rank={product.rank}
+              historyId={historyId}
+              isFavorite={isFavorite(product.searchKeyword)}
+              onToggle={onToggleFavorite}
+              disabled={favoritesLoading}
+            />
+          </div>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-nexvo-muted">
             {product.summary}
           </p>

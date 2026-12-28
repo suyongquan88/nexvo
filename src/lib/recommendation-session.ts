@@ -11,6 +11,7 @@ export type { ProductRecommendation };
 export type RecommendationSession = {
   question: string;
   answer: string;
+  historyId?: string;
   demo?: boolean;
   products: ProductRecommendation[];
   buyingTips: string;

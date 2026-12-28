@@ -1,7 +1,10 @@
+"use client";
+
 import type { RecommendationSession } from "@/lib/recommendation-session";
 import { HeroRecommendationSection } from "@/components/recommendation/HeroRecommendationSection";
 import { ProductCompareCard } from "@/components/recommendation/ProductCompareCard";
 import { QuickBuyingTipsSection } from "@/components/recommendation/QuickBuyingTipsSection";
+import { useFavorites } from "@/hooks/useFavorites";
 import { cn } from "@/design-system/cn";
 import { textStyles } from "@/design-system/typography";
 
@@ -11,6 +14,11 @@ type Props = {
 
 export function TopProductRecommendations({ data }: Props) {
   const [hero, ...rest] = data.products;
+  const {
+    isFavorite,
+    toggleFavorite,
+    loading: favoritesLoading,
+  } = useFavorites();
 
   return (
     <div className="flex flex-col gap-8">
@@ -31,7 +39,14 @@ export function TopProductRecommendations({ data }: Props) {
       </div>
 
       {hero ? (
-        <HeroRecommendationSection product={hero} question={data.question} />
+        <HeroRecommendationSection
+          product={hero}
+          question={data.question}
+          historyId={data.historyId}
+          isFavorite={isFavorite}
+          onToggleFavorite={toggleFavorite}
+          favoritesLoading={favoritesLoading}
+        />
       ) : null}
 
       <QuickBuyingTipsSection tips={data.buyingTips} />
@@ -44,7 +59,14 @@ export function TopProductRecommendations({ data }: Props) {
           <ol className="flex list-none flex-col gap-4">
             {rest.map((product) => (
               <li key={product.rank}>
-                <ProductCompareCard product={product} variant="compact" />
+                <ProductCompareCard
+                  product={product}
+                  variant="compact"
+                  historyId={data.historyId}
+                  isFavorite={isFavorite}
+                  onToggleFavorite={toggleFavorite}
+                  favoritesLoading={favoritesLoading}
+                />
               </li>
             ))}
           </ol>

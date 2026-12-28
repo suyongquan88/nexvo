@@ -1,7 +1,13 @@
 import OpenAI from "openai";
+import { NextResponse } from "next/server";
 import { chat } from "@/lib/ai";
 import { generateDemoAnswer, shouldFallbackToDemo } from "@/lib/demo-answer";
+import { createSearchHistoryEntry } from "@/lib/history/repository";
 import { mapOpenAiError } from "@/lib/openai-errors";
+import { ensureSessionFromRequest } from "@/lib/session/ensure-session";
+import { isLocale } from "@/lib/session/serialize";
+import { buildSessionCookie } from "@/lib/session/cookie";
+import type { Locale } from "@prisma/client";
 
 const MAX_QUESTION_LENGTH = 4000;
 
@@ -10,14 +16,25 @@ type ChatSuccessBody = {
   model: string;
   provider: string;
   demo?: boolean;
+  historyId?: string;
 };
 type ChatErrorBody = { error: string; code?: string };
 
-function jsonResponse<T extends ChatSuccessBody | ChatErrorBody>(
-  body: T,
-  status: number
-): Response {
+function jsonResponse(body: ChatErrorBody, status: number): Response {
   return Response.json(body, { status });
+}
+
+function chatSuccessResponse(
+  body: ChatSuccessBody,
+  options?: { setCookie?: boolean; token?: string }
+): NextResponse<ChatSuccessBody> {
+  const response = NextResponse.json(body);
+
+  if (options?.setCookie && options.token) {
+    response.cookies.set(buildSessionCookie(options.token));
+  }
+
+  return response;
 }
 
 function logApiError(context: string, error: unknown): void {
@@ -35,6 +52,31 @@ function logApiError(context: string, error: unknown): void {
   console.error(`[NEXVO API] ${context}`, error);
 }
 
+function resolveRequestLocale(
+  sessionLocale: Locale,
+  body: Record<string, unknown>
+): Locale {
+  const raw = body.locale;
+  return isLocale(raw) ? raw : sessionLocale;
+}
+
+async function persistHistorySafely(input: {
+  sessionId: string;
+  question: string;
+  answer: string;
+  locale: Locale;
+  model: string;
+  demo: boolean;
+}): Promise<string | undefined> {
+  try {
+    const { history } = await createSearchHistoryEntry(input);
+    return history.id;
+  } catch (error) {
+    logApiError("Failed to persist search history", error);
+    return undefined;
+  }
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -48,7 +90,8 @@ export async function POST(req: Request) {
     return jsonResponse({ error: "Request body must be a JSON object." }, 400);
   }
 
-  const question = (body as { question?: unknown }).question;
+  const record = body as Record<string, unknown>;
+  const question = record.question;
 
   if (typeof question !== "string") {
     return jsonResponse({ error: "Question is required." }, 400);
@@ -67,11 +110,31 @@ export async function POST(req: Request) {
     );
   }
 
+  const { session, token, isNew } = await ensureSessionFromRequest(req, {
+    locale: isLocale(record.locale) ? record.locale : undefined,
+  });
+
+  const locale = resolveRequestLocale(session.locale, record);
+
   try {
     const result = await chat(trimmed);
-    return jsonResponse(
-      { answer: result.content, model: result.model, provider: result.provider },
-      200
+    const historyId = await persistHistorySafely({
+      sessionId: session.id,
+      question: trimmed,
+      answer: result.content,
+      locale,
+      model: result.model,
+      demo: false,
+    });
+
+    return chatSuccessResponse(
+      {
+        answer: result.content,
+        model: result.model,
+        provider: result.provider,
+        historyId,
+      },
+      isNew ? { setCookie: true, token } : undefined
     );
   } catch (error) {
     logApiError("AI request failed", error);
@@ -80,14 +143,25 @@ export async function POST(req: Request) {
       console.warn(
         "[NEXVO API] Using demo fallback (quota unavailable or NEXVO_DEMO_MODE=true)"
       );
-      return jsonResponse(
+      const answer = generateDemoAnswer(trimmed);
+      const historyId = await persistHistorySafely({
+        sessionId: session.id,
+        question: trimmed,
+        answer,
+        locale,
+        model: "demo",
+        demo: true,
+      });
+
+      return chatSuccessResponse(
         {
-          answer: generateDemoAnswer(trimmed),
+          answer,
           model: "demo",
           provider: "demo",
           demo: true,
+          historyId,
         },
-        200
+        isNew ? { setCookie: true, token } : undefined
       );
     }
 

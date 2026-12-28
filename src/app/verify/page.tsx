@@ -7,16 +7,18 @@ import { PageShell } from "@/components/layout/PageShell";
 import { cn } from "@/design-system/cn";
 import { textStyles } from "@/design-system/typography";
 import { useRecommendationSession } from "@/hooks/useRecommendationSession";
-import { NAV } from "@/lib/navigation";
+import { buildVerifyNav } from "@/lib/i18n/build-nav";
 import { FOOTERS } from "@/lib/site-copy";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 export default function VerifyPage() {
+  const { dictionary } = useSessionContext();
   const { session } = useRecommendationSession();
 
   return (
     <PageShell
       width="narrow"
-      nav={NAV.verify(!!session)}
+      nav={buildVerifyNav(dictionary, !!session)}
       footer={FOOTERS.verify}
       footerBordered={false}
     >

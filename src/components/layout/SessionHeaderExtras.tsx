@@ -1,46 +1,44 @@
 "use client";
 
-import { useVisitorSession } from "@/hooks/useVisitorSession";
+import Link from "next/link";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 export function SessionHeaderExtras() {
-  const { loading, session } = useVisitorSession();
+  const { ready, stats, dictionary } = useSessionContext();
 
   return (
     <div
       className="flex flex-wrap items-center justify-end gap-2 text-xs font-medium text-nexvo-muted sm:gap-3 sm:text-sm"
-      aria-busy={loading}
+      aria-busy={!ready}
     >
-      <span title="Search history count">
-        History{" "}
+      <Link
+        href="/history"
+        title={dictionary.header.history}
+        className="hover:text-nexvo-purple-700"
+      >
+        {dictionary.header.history}{" "}
         <span className="tabular-nums text-nexvo-purple-700">
-          {loading ? "—" : session.stats.historyCount}
+          {ready ? stats.historyCount : "—"}
         </span>
-      </span>
+      </Link>
       <span className="hidden text-nexvo-border sm:inline" aria-hidden>
         |
       </span>
-      <span title="Favorites count">
-        Favorites{" "}
+      <Link
+        href="/favorites"
+        title={dictionary.header.favorites}
+        className="hover:text-nexvo-purple-700"
+      >
+        {dictionary.header.favorites}{" "}
         <span className="tabular-nums text-nexvo-purple-700">
-          {loading ? "—" : session.stats.favoriteCount}
+          {ready ? stats.favoriteCount : "—"}
         </span>
-      </span>
+      </Link>
       <span className="hidden text-nexvo-border sm:inline" aria-hidden>
         |
       </span>
-      <label className="inline-flex items-center gap-1.5">
-        <span className="sr-only">Language (coming soon)</span>
-        <select
-          value={session.locale}
-          disabled
-          aria-disabled="true"
-          title="Language selection will be available in a later update"
-          className="cursor-not-allowed rounded-md border border-nexvo-border bg-white/80 px-2 py-1 text-nexvo-muted opacity-80"
-        >
-          <option value="en">EN</option>
-          <option value="zh">中文</option>
-        </select>
-      </label>
+      <LanguageSwitcher />
     </div>
   );
 }

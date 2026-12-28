@@ -7,10 +7,12 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { PageShell } from "@/components/layout/PageShell";
 import { Button } from "@/design-system/Button";
 import { useRecommendationSession } from "@/hooks/useRecommendationSession";
-import { NAV } from "@/lib/navigation";
+import { buildRecommendationNav } from "@/lib/i18n/build-nav";
 import { FOOTERS } from "@/lib/site-copy";
+import { useSessionContext } from "@/providers/SessionProvider";
 
 export default function RecommendationPage() {
+  const { dictionary } = useSessionContext();
   const { session, ready } = useRecommendationSession();
 
   if (!ready) return <PageLoading />;
@@ -19,17 +21,17 @@ export default function RecommendationPage() {
     return (
       <PageShell width="narrow" showHeader={false} className="py-16">
         <EmptyStateCard
-          title="No recommendation yet"
-          description="Ask Nexvo a question on the homepage to see your personalized recommendation here."
+          title={dictionary.empty.noRecommendation.title}
+          description={dictionary.empty.noRecommendation.description}
           actionHref="/"
-          actionLabel="Back to home"
+          actionLabel={dictionary.empty.noRecommendation.action}
         />
       </PageShell>
     );
   }
 
   return (
-    <PageShell nav={NAV.recommendation} footer={FOOTERS.default}>
+    <PageShell nav={buildRecommendationNav(dictionary)} footer={FOOTERS.default}>
       <div className="flex flex-col gap-8">
         <TopProductRecommendations data={session} />
 

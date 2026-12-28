@@ -2,15 +2,21 @@
 
 import { useState } from "react";
 import type { ProductRecommendation } from "@/lib/recommendation-session";
+import { FavoriteButton } from "@/components/retention/FavoriteButton";
 import { CommerceMarketplaceLinks } from "@/components/recommendation/CommerceMarketplaceLinks";
 import { PriceBadge } from "@/components/recommendation/PriceBadge";
 import { TrustScoreBadge } from "@/components/recommendation/TrustScoreBadge";
 import { cn } from "@/design-system/cn";
 import { textStyles } from "@/design-system/typography";
+import type { CreateFavoriteInput } from "@/lib/favorites/types";
 
 type Props = {
   product: ProductRecommendation;
   variant?: "default" | "compact";
+  historyId?: string;
+  isFavorite?: (searchKeyword: string) => boolean;
+  onToggleFavorite?: (input: CreateFavoriteInput) => Promise<void>;
+  favoritesLoading?: boolean;
 };
 
 function SpecPill({ children }: { children: string }) {
@@ -61,6 +67,10 @@ function ProConColumn({
 export function ProductCompareCard({
   product,
   variant = "default",
+  historyId,
+  isFavorite,
+  onToggleFavorite,
+  favoritesLoading = false,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const { detail } = product;
@@ -68,6 +78,17 @@ export function ProductCompareCard({
   const pros = detail.pros.length > 0 ? detail.pros : [];
   const cons = detail.cons.length > 0 ? detail.cons : [];
   const specs = detail.specs.length > 0 ? detail.specs : [];
+
+  const favoriteInput: CreateFavoriteInput = {
+    productName: product.productName,
+    searchKeyword: product.searchKeyword,
+    price: product.price,
+    trustScore: product.trustScore,
+    rank: product.rank,
+    historyId,
+  };
+
+  const showFavorite = Boolean(onToggleFavorite && isFavorite);
 
   return (
     <article
@@ -90,6 +111,14 @@ export function ProductCompareCard({
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {showFavorite ? (
+              <FavoriteButton
+                {...favoriteInput}
+                isFavorite={isFavorite!(product.searchKeyword)}
+                onToggle={onToggleFavorite!}
+                disabled={favoritesLoading}
+              />
+            ) : null}
             <TrustScoreBadge score={product.trustScore} />
             <PriceBadge price={product.price} />
           </div>

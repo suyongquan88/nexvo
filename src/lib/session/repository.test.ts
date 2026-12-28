@@ -39,7 +39,7 @@ describe("session repository", () => {
     const session = await createVisitorSession();
     const before = session.updatedAt.getTime();
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 50));
 
     const touched = await touchVisitorSession(session.id);
     expect(touched.updatedAt.getTime()).toBeGreaterThan(before);

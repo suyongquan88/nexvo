@@ -1,0 +1,53 @@
+{
+  "header": {
+    "history": "历史",
+    "favorites": "收藏",
+    "language": "语言"
+  },
+  "search": {
+    "placeholder": "今天你想买什么？让 Nexvo 帮你做可信的选择。"
+  },
+  "favorites": {
+    "pageTitle": "收藏",
+    "pageDescription": "你保存的商品，方便稍后对比。",
+    "emptyTitle": "暂无收藏",
+    "emptyDescription": "在推荐页点击收藏，即可在此查看。",
+    "viewRecommendations": "查看推荐",
+    "remove": "取消收藏",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saving": "保存中…",
+    "addAria": "加入收藏",
+    "removeAria": "取消收藏",
+    "loading": "加载收藏中…"
+  },
+  "history": {
+    "pageTitle": "搜索历史",
+    "pageDescription": "查看以往提问并重新打开推荐结果。",
+    "emptyTitle": "暂无搜索记录",
+    "emptyDescription": "在首页向 Nexvo 提问后，历史记录会显示在这里。",
+    "askQuestion": "去提问",
+    "open": "打开",
+    "delete": "删除",
+    "clearAll": "清空全部",
+    "demoBadge": "演示",
+    "loading": "加载历史中…"
+  },
+  "empty": {
+    "noRecommendation": {
+      "title": "暂无推荐",
+      "description": "在首页向 Nexvo 提问后，可在此查看个性化推荐。",
+      "action": "返回首页"
+    }
+  },
+  "nav": {
+    "trustEngine": "信任引擎",
+    "feedback": "反馈",
+    "whyThisScore": "分数说明",
+    "newQuestion": "← 新问题",
+    "scoreBreakdown": "评分明细",
+    "home": "← 首页",
+    "recommendation": "← 推荐",
+    "back": "← 返回"
+  }
+}

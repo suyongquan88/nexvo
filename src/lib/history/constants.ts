@@ -1,0 +1,7 @@
+export const MAX_HISTORY_PER_SESSION = 50;
+
+export const ANSWER_PREVIEW_MAX_LENGTH = 200;
+
+export const SNAPSHOT_SCHEMA_VERSION = 1;
+
+export const DEFAULT_HISTORY_PAGE_SIZE = 20;

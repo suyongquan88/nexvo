@@ -14,8 +14,9 @@ import { cn } from "@/design-system/cn";
 import { textStyles } from "@/design-system/typography";
 import { useRecommendationSession } from "@/hooks/useRecommendationSession";
 import { computeTrustBreakdown } from "@/lib/trust-breakdown";
-import { NAV } from "@/lib/navigation";
+import { buildWhyNav } from "@/lib/i18n/build-nav";
 import { FOOTERS } from "@/lib/site-copy";
+import { useSessionContext } from "@/providers/SessionProvider";
 import { previewTrustMetrics } from "@/lib/trust";
 
 const EXAMPLE_TRUST = previewTrustMetrics(640);
@@ -25,6 +26,7 @@ function formatConfidence(confidence: number): number {
 }
 
 export default function WhyPage() {
+  const { dictionary } = useSessionContext();
   const { session, ready } = useRecommendationSession();
 
   const trust = session?.trust ?? EXAMPLE_TRUST;
@@ -37,7 +39,7 @@ export default function WhyPage() {
   if (!ready) return <PageLoading />;
 
   return (
-    <PageShell nav={NAV.why(!!session)} footer={FOOTERS.why}>
+    <PageShell nav={buildWhyNav(dictionary, !!session)} footer={FOOTERS.why}>
       <PageIntro
         eyebrow="Recommendation transparency"
         title="Why this score?"
